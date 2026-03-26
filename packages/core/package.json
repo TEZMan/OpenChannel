@@ -1,0 +1,30 @@
+{
+  "name": "@openchannel/core",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "private": false,
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "eslint 'src/**/*.ts'",
+    "test": "echo 'No tests yet'",
+    "cdk": "cdk"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.750.0",
+    "@aws-sdk/lib-dynamodb": "^3.750.0",
+    "aws-cdk-lib": "^2.184.1",
+    "constructs": "^10.4.2",
+    "graphql": "^16.10.0",
+    "source-map-support": "^0.5.21",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.147",
+    "@types/uuid": "^10.0.0",
+    "aws-cdk": "^2.1007.0",
+    "esbuild": "^0.25.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.2"
+  }
+}

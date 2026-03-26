@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.cdk.staging/
+cdk.out/
+*.log
+.env
+.DS_Store
+packages/*/src/**/*.js.map

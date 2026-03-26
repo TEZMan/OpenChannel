@@ -1,0 +1,14 @@
+{
+  "name": "@openchannel/client",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "eslint 'src/**/*.ts'",
+    "test": "echo 'No tests yet'"
+  },
+  "dependencies": {
+    "graphql-ws": "^5.16.2"
+  }
+}
