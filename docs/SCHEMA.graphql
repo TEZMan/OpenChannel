@@ -1,0 +1,374 @@
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+enum ConversationType {
+  DM
+  REQUEST_GROUP
+  ADMIN_CHANNEL
+}
+
+enum ConversationVisibility {
+  PRIVATE
+  ORG_INTERNAL
+}
+
+enum MemberRole {
+  ORG_ADMIN
+  SUB_ADMIN
+  MODERATOR
+  MEMBER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  LEFT
+  REMOVED
+}
+
+enum MessageKind {
+  TEXT
+  SYSTEM
+  FILE
+}
+
+enum ReportTargetType {
+  MESSAGE
+  USER
+}
+
+enum ReportStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED_ACTIONED
+  RESOLVED_DISMISSED
+}
+
+enum BanSubjectType {
+  USER
+  IP
+}
+
+enum BanScopeType {
+  ORG
+  CONVERSATION
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  WEBHOOK
+}
+
+enum NotificationCategory {
+  DM
+  MENTION
+  REQUEST_GROUP
+  ADMIN_ALERT
+  MODERATION
+}
+
+enum PresenceState {
+  ONLINE
+  OFFLINE
+  AWAY
+}
+
+type User {
+  orgId: ID!
+  userId: ID!
+  displayName: String!
+  avatarUrl: AWSURL
+  role: MemberRole!
+  status: PresenceState
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type Conversation {
+  orgId: ID!
+  conversationId: ID!
+  type: ConversationType!
+  visibility: ConversationVisibility!
+  title: String
+  createdBy: ID!
+  externalRef: String
+  lastMessageAt: AWSDateTime
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type ConversationMember {
+  orgId: ID!
+  conversationId: ID!
+  userId: ID!
+  role: MemberRole!
+  status: MembershipStatus!
+  joinedAt: AWSDateTime!
+  muted: Boolean!
+}
+
+type Attachment {
+  attachmentId: ID!
+  fileName: String!
+  mimeType: String!
+  sizeBytes: Int!
+  storageKey: String!
+  url: AWSURL
+}
+
+type Message {
+  orgId: ID!
+  conversationId: ID!
+  messageId: ID!
+  senderUserId: ID!
+  kind: MessageKind!
+  body: String
+  attachments: [Attachment!]
+  isEdited: Boolean!
+  editedAt: AWSDateTime
+  isRemoved: Boolean!
+  removedAt: AWSDateTime
+  removedBy: ID
+  removeReason: String
+  clientMessageId: String
+  ipHash: String
+  requestFingerprint: String
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type Report {
+  orgId: ID!
+  reportId: ID!
+  targetType: ReportTargetType!
+  targetId: ID!
+  conversationId: ID
+  messageId: ID
+  reportedUserId: ID
+  reporterUserId: ID!
+  reasonCode: String!
+  reasonText: String
+  status: ReportStatus!
+  assignedTo: ID
+  resolutionNote: String
+  resolvedBy: ID
+  resolvedAt: AWSDateTime
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type Ban {
+  orgId: ID!
+  banId: ID!
+  subjectType: BanSubjectType!
+  subjectId: ID!
+  scopeType: BanScopeType!
+  conversationId: ID
+  reasonCode: String!
+  reasonText: String
+  createdBy: ID!
+  createdAt: AWSDateTime!
+  expiresAt: AWSDateTime
+  revokedAt: AWSDateTime
+  revokedBy: ID
+  active: Boolean!
+}
+
+type NotificationPreference {
+  orgId: ID!
+  userId: ID!
+  channelsEnabled: [NotificationChannel!]!
+  categoriesEnabled: [NotificationCategory!]!
+  emailAddress: AWSEmail
+  webhookUrl: AWSURL
+  quietHoursStart: String
+  quietHoursEnd: String
+  timezone: String
+  digestMode: Boolean!
+  updatedAt: AWSDateTime!
+}
+
+type PageInfo {
+  nextToken: String
+}
+
+type ConversationConnection {
+  items: [Conversation!]!
+  nextToken: String
+}
+
+type MessageConnection {
+  items: [Message!]!
+  nextToken: String
+}
+
+type ReportConnection {
+  items: [Report!]!
+  nextToken: String
+}
+
+type BanConnection {
+  items: [Ban!]!
+  nextToken: String
+}
+
+input CreateConversationInput {
+  type: ConversationType!
+  visibility: ConversationVisibility = PRIVATE
+  title: String
+  memberUserIds: [ID!]!
+  externalRef: String
+}
+
+input CreateDmInput {
+  otherUserId: ID!
+}
+
+input CreateRequestGroupInput {
+  requesterUserId: ID!
+  helperUserIds: [ID!]!
+  externalRef: String!
+  title: String
+}
+
+input SendMessageInput {
+  conversationId: ID!
+  body: String
+  kind: MessageKind = TEXT
+  attachments: [AttachmentInput!]
+  clientMessageId: String
+}
+
+input AttachmentInput {
+  attachmentId: ID!
+  fileName: String!
+  mimeType: String!
+  sizeBytes: Int!
+  storageKey: String!
+}
+
+input EditMessageInput {
+  conversationId: ID!
+  messageId: ID!
+  body: String!
+}
+
+input RemoveMessageInput {
+  conversationId: ID!
+  messageId: ID!
+  reason: String!
+}
+
+input AddConversationMembersInput {
+  conversationId: ID!
+  memberUserIds: [ID!]!
+}
+
+input RemoveConversationMemberInput {
+  conversationId: ID!
+  userId: ID!
+}
+
+input CreateReportInput {
+  targetType: ReportTargetType!
+  targetId: ID!
+  conversationId: ID
+  reasonCode: String!
+  reasonText: String
+}
+
+input ResolveReportInput {
+  reportId: ID!
+  status: ReportStatus!
+  resolutionNote: String
+}
+
+input CreateBanInput {
+  subjectType: BanSubjectType!
+  subjectId: ID!
+  scopeType: BanScopeType = ORG
+  conversationId: ID
+  reasonCode: String!
+  reasonText: String
+  expiresAt: AWSDateTime
+}
+
+input RevokeBanInput {
+  banId: ID!
+}
+
+input UpdateNotificationPreferenceInput {
+  channelsEnabled: [NotificationChannel!]!
+  categoriesEnabled: [NotificationCategory!]!
+  emailAddress: AWSEmail
+  webhookUrl: AWSURL
+  quietHoursStart: String
+  quietHoursEnd: String
+  timezone: String
+  digestMode: Boolean!
+}
+
+type Query {
+  me: User
+  getUser(userId: ID!): User
+
+  getConversation(conversationId: ID!): Conversation
+  listMyConversations(limit: Int, nextToken: String): ConversationConnection!
+  listConversationMembers(conversationId: ID!): [ConversationMember!]!
+
+  listMessages(conversationId: ID!, limit: Int, nextToken: String): MessageConnection!
+
+  listReports(status: ReportStatus, limit: Int, nextToken: String): ReportConnection!
+  listBans(subjectType: BanSubjectType, subjectId: ID, activeOnly: Boolean = true, limit: Int, nextToken: String): BanConnection!
+
+  getNotificationPreference: NotificationPreference
+}
+
+type Mutation {
+  createConversation(input: CreateConversationInput!): Conversation!
+  createDmConversation(input: CreateDmInput!): Conversation!
+  createRequestGroupConversation(input: CreateRequestGroupInput!): Conversation!
+
+  addConversationMembers(input: AddConversationMembersInput!): Conversation!
+  removeConversationMember(input: RemoveConversationMemberInput!): Conversation!
+
+  sendMessage(input: SendMessageInput!): Message!
+  editMessage(input: EditMessageInput!): Message!
+  removeMessage(input: RemoveMessageInput!): Message!
+
+  createReport(input: CreateReportInput!): Report!
+  resolveReport(input: ResolveReportInput!): Report!
+
+  createBan(input: CreateBanInput!): Ban!
+  revokeBan(input: RevokeBanInput!): Ban!
+
+  updateNotificationPreference(input: UpdateNotificationPreferenceInput!): NotificationPreference!
+}
+
+type Subscription {
+  onMessageCreated(orgId: ID!, conversationId: ID!): Message
+    @aws_subscribe(mutations: ["sendMessage"])
+
+  onMessageUpdated(orgId: ID!, conversationId: ID!): Message
+    @aws_subscribe(mutations: ["editMessage", "removeMessage"])
+
+  onConversationUpdated(orgId: ID!, conversationId: ID!): Conversation
+    @aws_subscribe(
+      mutations: [
+        "createConversation"
+        "createDmConversation"
+        "createRequestGroupConversation"
+        "addConversationMembers"
+        "removeConversationMember"
+      ]
+    )
+
+  onModerationEvent(orgId: ID!): Report
+    @aws_subscribe(mutations: ["createReport", "resolveReport"])
+
+  onBanEvent(orgId: ID!): Ban
+    @aws_subscribe(mutations: ["createBan", "revokeBan"])
+}

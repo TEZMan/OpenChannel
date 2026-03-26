@@ -1,0 +1,50 @@
+{
+  "name": "openchannel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenChannel: an open-source, serverless-native, AWS-integrated bolt-on chat engine for real-time conversations, moderation, and notifications.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openchannel/openchannel.git"
+  },
+  "homepage": "https://github.com/openchannel/openchannel",
+  "bugs": {
+    "url": "https://github.com/openchannel/openchannel/issues"
+  },
+  "keywords": [
+    "chat",
+    "graphql",
+    "appsync",
+    "dynamodb",
+    "aws",
+    "serverless",
+    "cognito",
+    "realtime",
+    "moderation",
+    "monorepo"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/client",
+    "packages/react"
+  ],
+  "scripts": {
+    "build": "npm run -ws build",
+    "test": "npm run -ws test",
+    "lint": "npm run -ws lint",
+    "format": "prettier --write .",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "eslint": "^9.22.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  },
+  "packageManager": "npm@10.9.2"
+}
