@@ -13,6 +13,7 @@ export interface OpenChannelProps {
   mainTableName?: string;
   moderationTableName?: string;
   enableCognito?: boolean;
+  existingUserPoolId?: string;
   graphqlApiName?: string;
 }
 
@@ -45,9 +46,11 @@ export class OpenChannelConstruct extends Construct {
 
     const attachmentsBucket = new s3.Bucket(this, 'AttachmentsBucket', { enforceSSL: true, blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL });
 
-    let userPool: cognito.UserPool | undefined;
+    let userPool: cognito.IUserPool | undefined;
     if (props.enableCognito ?? true) {
-      userPool = new cognito.UserPool(this, 'OpenChannelUserPool', { selfSignUpEnabled: false, signInAliases: { email: true } });
+      userPool = props.existingUserPoolId
+        ? cognito.UserPool.fromUserPoolId(this, 'ExistingOpenChannelUserPool', props.existingUserPoolId)
+        : new cognito.UserPool(this, 'OpenChannelUserPool', { selfSignUpEnabled: false, signInAliases: { email: true } });
     }
 
     this.api = new appsync.GraphqlApi(this, 'OpenChannelApi', {
